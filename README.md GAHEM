@@ -1,0 +1,87 @@
+-- [[ ⚡ سكربت صملة الانفينيتي - نظام إدارة الأداء ⚡ ]] --
+
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+
+-- إنشاء التنبيه (Notification)
+local function ShowNotification(text)
+    StarterGui:SetCore("SendNotification", {
+        Title = "⚡ DM System",
+        Text = text,
+        Duration = 3,
+        Icon = "rbxassetid://6031257454" -- أيقونة إشعارات روبلوكس
+    })
+end
+
+-- إنشاء الواجهة
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MostafaDark_Optimizer"
+ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- اللوجو العائم (DM)
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Parent = ScreenGui
+ToggleButton.Position = UDim2.new(0.1, 0, 0.2, 0)
+ToggleButton.Size = UDim2.new(0, 65, 0, 65)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+ToggleButton.Text = "DM"
+ToggleButton.TextColor3 = Color3.fromRGB(255, 0, 0)
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.TextSize = 22
+local stroke = Instance.new("UIStroke", ToggleButton)
+stroke.Color = Color3.fromRGB(255, 0, 0)
+stroke.Thickness = 3
+Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(1, 0)
+
+-- إخفاء وإظهار الواجهة عند الضغط على اللوجو
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Visible = false
+MainFrame.Size = UDim2.new(0, 250, 0, 150)
+MainFrame.Position = UDim2.new(0.5, -125, 0.5, -75)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
+local mainStroke = Instance.new("UIStroke", MainFrame)
+mainStroke.Color = Color3.fromRGB(255, 0, 0)
+mainStroke.Thickness = 2
+
+ToggleButton.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
+
+-- عداد الـ FPS
+local FpsLabel = Instance.new("TextLabel", MainFrame)
+FpsLabel.Size = UDim2.new(1, 0, 0, 30)
+FpsLabel.BackgroundTransparency = 1
+FpsLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+FpsLabel.Text = "FPS: 0"
+
+RunService.RenderStepped:Connect(function(dt)
+    FpsLabel.Text = "⚡ FPS: " .. math.floor(1/dt)
+end)
+
+-- زر التفعيل (الميزه الأساسية)
+local ActionButton = Instance.new("TextButton", MainFrame)
+ActionButton.Position = UDim2.new(0.1, 0, 0.5, 0)
+ActionButton.Size = UDim2.new(0.8, 0, 0, 40)
+ActionButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+ActionButton.Text = "تفعيل تقليل الضغط"
+ActionButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+Instance.new("UICorner", ActionButton).CornerRadius = UDim.new(0, 5)
+
+-- منطق تفعيل تقليل الضغط (بدون حذف السكربتات الأخرى)
+ActionButton.MouseButton1Click:Connect(function()
+    -- ضبط إعدادات المحرك لتقليل استهلاك المعالج
+    UserSettings():GetService("UserGameSettings").SavedQualityLevel = Enum.SavedQualitySetting.Automatic
+    settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+    
+    -- إيقاف الإضاءة المعقدة والظلال فقط (لأنها أكثر ما يسخن الجوال)
+    game:GetService("Lighting").GlobalShadows = false
+    game:GetService("Lighting").OutdoorAmbient = Color3.fromRGB(100, 100, 100)
+    
+    -- تنبيه المستخدم
+    ShowNotification("تم تقليل ضغط النظام بنجاح! الجوال الآن في وضع الأداء العالي.")
+    
+    ActionButton.Text = "✔ تم التفعيل"
+    ActionButton.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+end)
